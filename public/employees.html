@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Вработени — MDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/employees.css">
+</head>
+<body>
+<div id="login" hidden>
+  <form class="card login-card" id="loginForm">
+    <div class="card-head"><h3 id="loginTitle">Вработени</h3></div>
+    <div class="card-body stack">
+      <div class="hint" id="loginHint"></div>
+      <div class="field" id="adminRow" hidden><label>Админ лозинка</label><input type="password" id="lAdmin" autocomplete="off"></div>
+      <div class="field"><label>Корисник</label><input type="text" id="lUser" autocomplete="username" required></div>
+      <div class="field"><label id="lPassLabel">Лозинка</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+      <button class="btn accent" style="justify-content:center">Најави се</button>
+      <div class="error-note" id="loginErr" hidden></div>
+      <a class="hint" href="admin.html">← Кон админ панелот</a>
+    </div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <nav class="nav">
+    <a class="brand" href="admin.html"><span class="logo">M</span><span>ВРАБОТЕНИ</span></a>
+    <div class="nav-right"><a href="admin.html">Админ</a><span id="meName"></span><a href="#" id="logout">Одјава</a></div>
+  </nav>
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <button data-tab="today">ДЕНЕС</button>
+      <button data-tab="people">ВРАБОТЕНИ</button>
+      <button data-tab="hours">ЧАСОВИ</button>
+      <button data-tab="leave">ОТСУСТВА</button>
+      <button data-tab="items">БОНУСИ И КАЗНИ</button>
+      <button data-tab="pay">ПЛАТИ</button>
+      <button data-tab="settings">ПОДЕСУВАЊА</button>
+      <button data-tab="log">ДНЕВНИК</button>
+    </div>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="slip"></div>
+<div class="modal-back" id="modal"><form class="modal" id="modalForm"></form></div>
+<div class="save-flash" id="flash" role="status"></div>
+<script src="js/employees.js"></script>
+</body>
+</html>

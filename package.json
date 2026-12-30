@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "verify": "node test/verify.js",
+    "test-hr": "node --test test/hr.test.js",
     "pull-db": "node scripts/pull-db.js"
   },
   "engines": {

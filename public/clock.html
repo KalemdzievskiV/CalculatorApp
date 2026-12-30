@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Пријава на работа — MDA</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  [hidden] { display: none !important; }
+  body { min-height: 100vh; }
+  .c { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 22px; }
+  #time { font: 700 44px var(--disp); font-variant-numeric: tabular-nums; }
+  h1 { font: 600 20px var(--disp); margin: 0 0 14px; }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .c button { font: 600 17px var(--sans); min-height: 64px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 4px; cursor: pointer; padding: 10px 16px; }
+  .c button:active { background: var(--panel); }
+  .c button:focus-visible { outline: 3px solid var(--accent); }
+  .people button { text-align: left; }
+  .people small { display: block; font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+  .people .on { border-left: 6px solid #2e7d32; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 340px; }
+  .pad button { font-size: 24px; }
+  #dots { font: 600 34px var(--mono); height: 48px; letter-spacing: .2em; }
+  .acts { display: grid; gap: 10px; max-width: 420px; }
+  .acts .main { background: var(--accent); color: #fff; border-color: var(--accent); min-height: 80px; font-size: 21px; }
+  .err { color: #b3261e; font-size: 17px; min-height: 26px; margin: 12px 0; }
+  .done { font: 700 30px/1.25 var(--disp); }
+  .back { margin-top: 18px; border: 0 !important; background: none !important; color: var(--ink-soft) !important; }
+</style>
+</head>
+<body><div class="c">
+  <header><div id="time"></div><div id="dev" class="sub"></div></header>
+  <main id="m" aria-live="polite"></main>
+</div>
+<script>
+(function () {
+  const m = document.getElementById('m');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  if (/^#[a-f0-9]{48}$/.test(location.hash)) { localStorage.setItem('mdaClock', location.hash.slice(1)); history.replaceState(null, '', location.pathname); }
+  const key = localStorage.getItem('mdaClock') || '';
+  const T = { out: 'не е на работа', work: 'на работа', break: 'на пауза', private: 'приватно излезен/а', official: 'службено излезен/а' };
+  let idle;
+  const tick = () => { document.getElementById('time').textContent = new Date().toLocaleTimeString('mk-MK', { timeZone: 'Europe/Skopje', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }; tick(); setInterval(tick, 5000);
+  const later = (ms) => { clearTimeout(idle); idle = setTimeout(list, ms); };
+  async function api(path, body) {
+    let r; try { r = await fetch('/api/clock/' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Device-Key': key }, body: body && JSON.stringify(body) }); } catch { throw new Error('Нема врска. Ништо не е запишано, обиди се повторно.'); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Грешка. Обиди се повторно.'); return d;
+  }
+  async function list() {
+    clearTimeout(idle);
+    if (!key) { m.innerHTML = '<h1>Уредот не е поврзан</h1><p class="sub">Отвори го линкот што ќе го добиеш од канцеларија.</p>'; return; }
+    try {
+      const s = await api('state'); document.getElementById('dev').textContent = s.device;
+      m.innerHTML = s.people.length ? '<h1>Избери го своето име</h1><div class="people">' + s.people.map((p) => `<button class="${p.status === 'work' ? 'on' : ''}" data-id="${p.id}">${esc(p.name)}<small>${T[p.status]}</small></button>`).join('') + '</div>' : '<h1>Нема вработени со PIN</h1>';
+      m.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => pin(s.people.find((p) => p.id === b.dataset.id)); });
+      later(60000);
+    } catch (e) { m.innerHTML = `<div class="err">${esc(e.message)}</div><button id="again">Обиди се повторно</button>`; document.getElementById('again').onclick = list; later(30000); }
+  }
+  function pin(p) {
+    let v = '', busy = false;
+    m.innerHTML = `<h1>${esc(p.name)}, внеси PIN</h1><div id="dots"></div><div class="err" id="e"></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${n}</button>`).join('')}<button data-n="x" aria-label="Избриши">⌫</button><button data-n="0">0</button><button data-n="ok">OK</button></div><button class="back">← Назад</button>`;
+    const show = () => { document.getElementById('dots').textContent = '•'.repeat(v.length); };
+    const go = async () => {
+      if (busy || v.length < 4) return; busy = true;
+      try { const r = await api('punch', { empId: p.id, pin: v, action: 'check' }); actions(p, v, r.status); } catch (e) { v = ''; show(); document.getElementById('e').textContent = e.message; } busy = false;
+    };
+    const press = (k) => { later(30000); if (k === 'ok') return go(); v = k === 'x' ? v.slice(0, -1) : (v + k).slice(0, 6); document.getElementById('e').textContent = ''; show(); };
+    m.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => press(b.dataset.n); });
+    onkeydown = (e) => { if (!document.getElementById('dots')) return; if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('x'); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') press('ok'); };
+    m.querySelector('.back').onclick = list; later(30000);
+  }
+  function actions(p, code, st) {
+    const A = st === 'out' ? [['in', 'Дојдов на работа']] : st === 'work' ? [['out', 'Си одам, крај на работа'], ['break', 'Пауза'], ['private', 'Излегувам приватно'], ['official', 'Излегувам службено']] : [['back', 'Се вратив на работа'], ['out', 'Крај на работа']];
+    m.innerHTML = `<h1>${esc(p.name)} (${T[st]})</h1><div class="acts">${A.map(([k, t], i) => `<button class="${i ? '' : 'main'}" data-a="${k}">${t}</button>`).join('')}</div><div class="err" id="e"></div><button class="back">← Назад</button>`;
+    m.querySelectorAll('[data-a]').forEach((b) => { b.onclick = async () => {
+      m.querySelectorAll('[data-a]').forEach((x) => { x.disabled = true; });
+      try {
+        const r = await api('punch', { empId: p.id, pin: code, action: b.dataset.a });
+        const msg = { in: 'Добредојде', out: 'Пријатен ден', break: 'Почна паузата', private: 'Запишано излегување', official: 'Запишано службено излегување', back: 'Добредојде назад' }[b.dataset.a];
+        m.innerHTML = `<p class="done">✓ ${msg}, ${esc(p.name.split(' ')[0])}.<br>Запишано во ${r.time}.</p>`; later(4000);
+      } catch (e) { document.getElementById('e').textContent = e.message; m.querySelectorAll('[data-a]').forEach((x) => { x.disabled = false; }); }
+    }; });
+    m.querySelector('.back').onclick = list; later(30000);
+  }
+  list();
+})();
+</script>
+</body>
+</html>

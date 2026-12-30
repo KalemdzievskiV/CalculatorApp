@@ -170,6 +170,10 @@ function track(req, body) {
   scheduleSave();
 }
 
+// ── Вработени: посебна датотека и посебна најава (види hr/index.js) ──
+const HR_FILE = process.env.MDA_HR_FILE || path.join(path.dirname(DB_FILE), 'hr.json');
+const handleHr = require('./hr')({ file: HR_FILE, getAdminPassword: () => db.settings.adminPassword });
+
 // ── Помошни ──
 function json(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -231,6 +235,9 @@ const server = http.createServer(async (req, res) => {
   try {
     // ── Health check (за хостинг платформите) ──
     if (p === '/healthz') return json(res, 200, { ok: true });
+
+    // ── Вработени и пријава со PIN ──
+    if (await handleHr(req, res, url)) return;
 
     // ── Аналитика: прием на настани (јавно, без колачиња) ──
     if (p === '/api/track' && req.method === 'POST') {

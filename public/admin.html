@@ -16,6 +16,7 @@
     font-family: var(--disp); font-size: 13.5px; font-weight: 600; letter-spacing: .02em;
     color: var(--ink-soft); cursor: pointer;
   }
+  .tabs .tab-link { padding: 10px 16px; font-family: var(--disp); font-size: 13.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink-soft); }
   .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
@@ -53,6 +54,7 @@
     <a class="brand" href="index.html"><span class="logo">M</span><span>MODULAR DESIGN — АДМИН</span></a>
     <div class="links" id="adminLinks">
       <a href="index.html">← Кон калкулаторот</a>
+      <a href="employees.html">Вработени</a>
       <a href="#" id="logoutBtn">Одјава</a>
     </div>
     <button class="nav-burger" id="adminBurger" aria-label="Мени">☰</button>
@@ -76,6 +78,7 @@
       <button data-tab="quotes">ПОНУДИ</button>
       <button data-tab="inquiries">БАРАЊА</button>
       <button data-tab="settings">ПОДЕСУВАЊА</button>
+      <a class="tab-link" href="employees.html">ВРАБОТЕНИ ↗</a>
     </div>
 
     <!-- МАТЕРИЈАЛИ -->

@@ -7,3 +7,8 @@ data/*.bak
 .DS_Store
 data/db.backup-*.json
 data/tex/
+data/hr.json
+data/hr.json.tmp
+data/hr-backups/
+data/db.before-*.json
+data/db.json.bak-*
